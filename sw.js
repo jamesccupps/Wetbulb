@@ -11,7 +11,7 @@
    the scripts it was written for -- and the cache rolls over by itself. */
 'use strict';
 
-var VERSION = 'wetbulb-ee09a9db';
+var VERSION = 'wetbulb-77b41b9b';
 var SHELL = [
   './', './index.html', './css/styles.css?v=7eef0a7c',
   './js/psychro.js?v=0f782913', './js/geo.js?v=8ad6dc73', './js/live.js?v=5358f6d0', './js/app.js?v=3eab74a9',

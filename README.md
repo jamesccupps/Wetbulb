@@ -63,6 +63,8 @@ The **Stull (2011)** empirical formula is shown as an independent cross-check. I
 - City geocoding via the [**Open-Meteo Geocoding API**](https://open-meteo.com/en/docs/geocoding-api).
 - US ZIP geocoding via [**Zippopotam.us**](https://www.zippopotam.us) — free, no API key.
 
+- Visit counts and page-load timing via [**Cloudflare Web Analytics**](https://www.cloudflare.com/web-analytics/): no cookies, and Cloudflare states it collects no personal data and does not fingerprint visitors. The beacon loads from `static.cloudflareinsights.com` and reports to `cloudflareinsights.com`; blocking it changes nothing on the page.
+
 No API keys are used or committed; all requests are client-side over HTTPS.
 
 ## Running locally
