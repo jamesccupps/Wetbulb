@@ -125,7 +125,7 @@ assets/                  icon + social card
 
 ## Changelog
 
-**Unreleased** — Code-scanning fixes.
+**1.4.1** — Code-scanning fixes.
 
 - **A Locate position is rounded to 2 decimals (~1.1 km) as soon as it arrives.** It used to be stored at full precision in the browser (last place, pinned sites, the saved reading) and sent to Open-Meteo the same way; every site on `jamesccupps.github.io` shares that storage. Now storage, the weather request, the address bar and *Copy link* all carry the same coarse position, matching what the share link already did, and fixes saved by an older version are rewritten once at startup. Flagged by CodeQL (`js/clear-text-storage-of-sensitive-data`); the remaining flows it reports start at geocoder results (ZIP/city centroids, not your position) and were dismissed as false positives. Tradeoff: the weather model adjusts for terrain height at the requested point, so in hilly ground a shift of up to ~0.5 km can move that slightly.
 - A regex escape in the stamp test now covers every metacharacter (CodeQL `js/incomplete-sanitization`; it only ever saw fixed file names).
