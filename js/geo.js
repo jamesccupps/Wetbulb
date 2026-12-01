@@ -52,6 +52,16 @@
       p.lat >= -90 && p.lat <= 90 && p.lon >= -180 && p.lon <= 180;
   }
 
+  // A device position fix, rounded to 2 decimal places (~1.1 km north-south,
+  // less east-west) before the app keeps or sends it anywhere. A raw fix is
+  // meter-level; stored as-is it sat in localStorage, which every site on
+  // jamesccupps.github.io shares (CodeQL js/clear-text-storage-of-sensitive-data),
+  // and went to Open-Meteo at full precision. 2 dp matches the share link, and
+  // a weather model's grid is coarser than that anyway.
+  function coarseFix(lat, lon) {
+    return { lat: Math.round(lat * 100) / 100, lon: Math.round(lon * 100) / 100 };
+  }
+
   // Zippopotam reply -> place, or null when it holds no usable one. Its
   // coordinates arrive as strings ("43.6606"). Unchecked, a reply without
   // `places` surfaced as a raw TypeError and a non-numeric latitude went out
@@ -133,6 +143,7 @@
     parseQuery: parseQuery,
     pickResult: pickResult,
     validPlace: validPlace,
+    coarseFix: coarseFix,
     placeFromZip: placeFromZip,
     placeFromResult: placeFromResult
   };

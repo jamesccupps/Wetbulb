@@ -11,10 +11,10 @@
    the scripts it was written for -- and the cache rolls over by itself. */
 'use strict';
 
-var VERSION = 'wetbulb-01bd7b07';
+var VERSION = 'wetbulb-ee09a9db';
 var SHELL = [
   './', './index.html', './css/styles.css?v=7eef0a7c',
-  './js/psychro.js?v=0f782913', './js/geo.js?v=ce3b26cc', './js/live.js?v=5358f6d0', './js/app.js?v=2ff841ca',
+  './js/psychro.js?v=0f782913', './js/geo.js?v=8ad6dc73', './js/live.js?v=5358f6d0', './js/app.js?v=3eab74a9',
   './manifest.webmanifest', './assets/icon.svg', './assets/icon-maskable.svg'
 ];
 

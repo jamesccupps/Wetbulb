@@ -653,7 +653,9 @@ function jset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch 
 // renderChips() and the CSV filename. Normalizing here covers every reader.
 function storedPlace(p) {
   if (!validPlace(p)) return null;
-  return { lat: p.lat, lon: p.lon,
+  // A GPS fix saved by an older version is still full precision: coarsen it on the way in.
+  var at = p.gps ? G.coarseFix(p.lat, p.lon) : p;
+  return { lat: at.lat, lon: at.lon,
     name: typeof p.name === 'string' && p.name ? p.name : 'Saved location',
     detail: typeof p.detail === 'string' ? p.detail : '',
     query: typeof p.query === 'string' ? p.query : '',
@@ -855,7 +857,10 @@ function useGPS() {
   locating = true;
   navigator.geolocation.getCurrentPosition(function (pos) {
     locating = false;
-    run({ lat: pos.coords.latitude, lon: pos.coords.longitude, name: 'Your location', detail: '', gps: true }, { chained: true });
+    // Coarsened here, where it enters, so a precise fix is never stored, sent
+    // to Open-Meteo or put in a link (see Geo.coarseFix).
+    var fix = G.coarseFix(pos.coords.latitude, pos.coords.longitude);
+    run({ lat: fix.lat, lon: fix.lon, name: 'Your location', detail: '', gps: true }, { chained: true });
   }, function (err) {
     locating = false;
     setStatus('Location denied or unavailable (' + err.message + '). Enter a ZIP instead.', true);
@@ -986,6 +991,12 @@ function boot() {
   // partial write, hand edit) falls through to the default rather than
   // dead-ending the whole app.
   var last = loadLast(), loc = sp.get('loc'), place = null;
+  // Rewrite full-precision GPS fixes saved by older versions now, instead of
+  // leaving them in shared storage until the next save (loading already
+  // coarsened them). The saved reading's key is replaced by the next fetch.
+  if (last && last.gps) saveLast(last);
+  var sites = loadSites();
+  if (sites.some(function (s) { return s.gps; })) saveSites(sites);
   if (loc) {
     if (last && last.query === loc) place = last;
   } else {

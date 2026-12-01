@@ -167,3 +167,24 @@ function pickFrom(results, qualifier) {
   const r = G.pickResult(results, qualifier);
   return r && `${r.name}|${r.admin1}|${r.country_code}`;
 }
+
+// ---- device position fix ----
+// Synthetic coordinates (Gulf of Maine, open water), not anyone's location.
+test('coarseFix rounds a position fix to 2 decimal places', () => {
+  assert.deepEqual(G.coarseFix(43.512345, -70.123456), { lat: 43.51, lon: -70.12 });
+  assert.deepEqual(G.coarseFix(43.515, -70.125), { lat: 43.52, lon: -70.12 });   // JS rounds halves toward +infinity
+  assert.deepEqual(G.coarseFix(-33.86789, 151.20987), { lat: -33.87, lon: 151.21 });
+  assert.deepEqual(G.coarseFix(0.004, -0.004), { lat: 0, lon: -0 });
+});
+
+test('coarseFix moves a fix by at most ~0.56 km north-south and is idempotent', () => {
+  let worst = 0;
+  for (let i = 0; i < 2000; i++) {
+    const lat = -89 + 178 * ((i * 0.6180339887) % 1), lon = -179 + 358 * ((i * 0.4142135623) % 1);
+    const c = G.coarseFix(lat, lon);
+    worst = Math.max(worst, Math.abs(c.lat - lat), Math.abs(c.lon - lon));
+    assert.deepEqual(G.coarseFix(c.lat, c.lon), c, 'rounding twice changes nothing');
+    assert.ok(G.validPlace(c), 'still a valid place');
+  }
+  assert.ok(worst <= 0.005 + 1e-9, `largest shift ${worst} deg`);   // 0.005 deg of latitude = 0.556 km
+});
