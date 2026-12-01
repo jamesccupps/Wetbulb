@@ -50,8 +50,10 @@ test('content stamps are current (run: node tools/stamp.js)', () => {
 test('every stamped asset is loaded by the page and cached with the same stamp', () => {
   const stamp = require('../tools/stamp.js');
   const html = read('index.html'), shell = shellList().join(' ');
+  // Every regex metacharacter, backslash included (CodeQL js/incomplete-sanitization
+  // flagged the earlier "[.?]"-only version).
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   for (const f of stamp.STAMPED) {
-    const esc = s => s.replace(/[.?]/g, '\\$&');
     const m = html.match(new RegExp('(?:src|href)="' + esc(f + '?v=') + '([0-9a-f]{8})"'));
     assert.ok(m, `${f} is not loaded with a ?v= stamp in index.html`);
     assert.ok(shell.includes('./' + f + '?v=' + m[1]), `${f}?v=${m[1]} is not what sw.js caches`);
